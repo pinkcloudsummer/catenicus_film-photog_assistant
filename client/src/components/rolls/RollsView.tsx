@@ -91,9 +91,6 @@ export const RollsView: React.FC<RollsViewProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-bold text-zinc-100">Active & Archived Film Rolls</h2>
-          <p className="text-xs text-zinc-400">
-            Stored in SQLite <code className="text-emerald-400">rolls</code> table with foreign keys to <code className="text-emerald-400">cameras</code> & <code className="text-emerald-400">film_stocks</code>
-          </p>
         </div>
         <button
           onClick={() => {

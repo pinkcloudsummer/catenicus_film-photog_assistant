@@ -27,10 +27,14 @@ export const api = {
   getCameras: () => fetchJson<Camera[]>('/api/cameras'),
   createCamera: (data: Partial<Camera>) =>
     fetchJson<{ id: string }>('/api/cameras', { method: 'POST', body: JSON.stringify(data) }),
+  updateCamera: (id: string, data: Partial<Camera>) =>
+    fetchJson<{ ok: boolean }>(`/api/cameras/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
 
   getLenses: () => fetchJson<Lens[]>('/api/lenses'),
   createLens: (data: Partial<Lens>) =>
     fetchJson<{ id: string }>('/api/lenses', { method: 'POST', body: JSON.stringify(data) }),
+  updateLens: (id: string, data: Partial<Lens>) =>
+    fetchJson<{ ok: boolean }>(`/api/lenses/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
 
   getFilmStocks: () => fetchJson<FilmStock[]>('/api/film-stocks'),
   createFilmStock: (data: Partial<FilmStock>) =>

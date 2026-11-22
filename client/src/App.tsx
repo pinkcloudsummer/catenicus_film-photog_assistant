@@ -58,50 +58,52 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col max-w-lg mx-auto border-x border-zinc-900/80 shadow-2xl">
-      {/* Top iPhone Status Header with Instant Multi-Roll Switcher */}
-      <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 py-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-400 text-zinc-950 flex items-center justify-center font-mono font-black text-sm">
-              C
+      {/* Top Status Header (hidden on Meter page for a cleaner, more compact viewfinder) */}
+      {activeTab !== 'meter' && (
+        <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-emerald-400 text-zinc-950 flex items-center justify-center font-mono font-black text-sm">
+                C
+              </div>
+              <div>
+                <h1 className="text-sm font-bold tracking-tight text-zinc-100 leading-none">
+                  CATENICUS
+                </h1>
+                <span className="text-[10px] font-mono text-zinc-400">
+                  FILM METER & NAS EXIF ARCHIVE
+                </span>
+              </div>
             </div>
-            <div>
-              <h1 className="text-sm font-bold tracking-tight text-zinc-100 leading-none">
-                CATENICUS
-              </h1>
-              <span className="text-[10px] font-mono text-zinc-400">
-                FILM METER & NAS EXIF ARCHIVE
-              </span>
-            </div>
-          </div>
 
-          {/* Quick Loaded Roll Pill Switcher */}
-          {loadedRolls.length > 0 && (
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[220px]">
-              {loadedRolls.map((r) => {
-                const isCurrent = r.id === activeRollId;
-                return (
-                  <button
-                    key={r.id}
-                    onClick={() => setActiveRollId(r.id)}
-                    className={`px-2 py-1 rounded-lg font-mono text-[10px] shrink-0 border transition ${
-                      isCurrent
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
-                        : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
-                    }`}
-                    title={`${r.cameraName}: ${r.filmBrand} ${r.filmName} @ EI ${r.ratedIso}`}
-                  >
-                    #{r.rollNumber} EI {r.ratedIso}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </header>
+            {/* Quick Loaded Roll Pill Switcher */}
+            {loadedRolls.length > 0 && (
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[220px]">
+                {loadedRolls.map((r) => {
+                  const isCurrent = r.id === activeRollId;
+                  return (
+                    <button
+                      key={r.id}
+                      onClick={() => setActiveRollId(r.id)}
+                      className={`px-2 py-1 rounded-lg font-mono text-[10px] shrink-0 border transition ${
+                        isCurrent
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-bold'
+                          : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+                      }`}
+                      title={`${r.cameraName}: ${r.filmBrand} ${r.filmName} @ EI ${r.ratedIso}`}
+                    >
+                      #{r.rollNumber} EI {r.ratedIso}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </header>
+      )}
 
       {/* Main Content Area */}
-      <main className="flex-1 px-3.5 pt-3 pb-20">
+      <main className={`flex-1 px-3.5 pb-20 ${activeTab === 'meter' ? 'pt-2' : 'pt-3'}`}>
         {loading ? (
           <div className="py-20 text-center text-xs font-mono text-zinc-500">
             Connecting to Catenicus NAS Server...

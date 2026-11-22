@@ -83,6 +83,31 @@ export async function registerGearRoutes(app: FastifyInstance) {
     return { id };
   });
 
+  app.patch('/api/cameras/:id', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const body = req.body as any;
+    const existing = db.prepare('SELECT * FROM cameras WHERE id = ?').get(id) as any;
+    if (!existing) return reply.code(404).send({ error: 'Camera not found' });
+
+    const make = body.make !== undefined ? String(body.make).trim() : existing.make;
+    const model = body.model !== undefined ? String(body.model).trim() : existing.model;
+    const name = body.name !== undefined ? String(body.name).trim() : `${make} ${model}`.trim();
+    const format = body.format !== undefined ? body.format : existing.format;
+    const shutterSpeeds = Array.isArray(body.shutterSpeeds) && body.shutterSpeeds.length > 0
+      ? JSON.stringify(body.shutterSpeeds)
+      : existing.shutter_speeds;
+    const fixedLensSpec = body.fixedLensSpec !== undefined ? (body.fixedLensSpec || null) : existing.fixed_lens_spec;
+    const notes = body.notes !== undefined ? (body.notes || null) : existing.notes;
+
+    db.prepare(`
+      UPDATE cameras
+      SET name = ?, make = ?, model = ?, format = ?, shutter_speeds = ?, fixed_lens_spec = ?, notes = ?
+      WHERE id = ?
+    `).run(name, make, model, format, shutterSpeeds, fixedLensSpec, notes, id);
+
+    return { ok: true };
+  });
+
   // GET /api/lenses
   app.get('/api/lenses', async () => {
     const rows = db.prepare('SELECT * FROM lenses ORDER BY focal_length_mm ASC').all() as any[];
@@ -124,6 +149,38 @@ export async function registerGearRoutes(app: FastifyInstance) {
     );
 
     return { id };
+  });
+
+  app.patch('/api/lenses/:id', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const body = req.body as any;
+    const existing = db.prepare('SELECT * FROM lenses WHERE id = ?').get(id) as any;
+    if (!existing) return reply.code(404).send({ error: 'Lens not found' });
+
+    const name = body.name !== undefined ? String(body.name).trim() : existing.name;
+    const cameraId = body.cameraId !== undefined ? (body.cameraId || null) : existing.camera_id;
+    const focalLengthMm = body.focalLengthMm !== undefined ? Number(body.focalLengthMm) : existing.focal_length_mm;
+    const maxAp = body.maxAperture !== undefined ? Number(body.maxAperture) : existing.max_aperture;
+    const minAp = body.minAperture !== undefined ? Number(body.minAperture) : existing.min_aperture;
+    const mount = body.mount !== undefined ? (body.mount || null) : existing.mount;
+
+    let apertures: number[];
+    if (Array.isArray(body.apertures) && body.apertures.length > 0) {
+      apertures = body.apertures.map(Number);
+    } else {
+      apertures = STANDARD_APERTURES.filter((a) => a >= maxAp && a <= minAp);
+      if (!apertures.includes(maxAp)) apertures.unshift(maxAp);
+      if (!apertures.includes(minAp) && minAp > maxAp) apertures.push(minAp);
+      apertures.sort((a, b) => a - b);
+    }
+
+    db.prepare(`
+      UPDATE lenses
+      SET camera_id = ?, name = ?, focal_length_mm = ?, max_aperture = ?, min_aperture = ?, apertures = ?, mount = ?
+      WHERE id = ?
+    `).run(cameraId, name, focalLengthMm, maxAp, minAp, JSON.stringify(apertures), mount, id);
+
+    return { ok: true };
   });
 
   // GET /api/film-stocks

@@ -454,14 +454,14 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
   const formatInfo = activeCamera ? FORMAT_ASPECT_RATIOS[activeCamera.format] : FORMAT_ASPECT_RATIOS['35mm'];
 
   return (
-    <div className="flex flex-col gap-3 pb-6">
+    <div className="flex flex-col gap-2 pb-4">
       {/* Top Active Camera + Film Roll Status Bar */}
       {activeRoll ? (
-        <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between shadow-lg">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex flex-col items-center justify-center shrink-0">
-              <span className="text-[10px] font-mono uppercase text-emerald-300 leading-none">FRAME</span>
-              <span className="text-sm font-mono font-bold text-emerald-400 leading-tight">
+        <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3 py-2 flex items-center justify-between shadow-lg">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex flex-col items-center justify-center shrink-0">
+              <span className="text-[9px] font-mono uppercase text-emerald-300 leading-none">FRM</span>
+              <span className="text-xs font-mono font-bold text-emerald-400 leading-tight">
                 {activeRoll.frameCount + 1}/{activeRoll.maxFrames}
               </span>
             </div>
@@ -474,12 +474,12 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
                   {formatInfo.label}
                 </span>
               </div>
-              <div className="text-xs text-zinc-400 flex items-center gap-1.5 mt-0.5">
-                <span className="text-emerald-400 font-medium">
+              <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
+                <span className="text-emerald-400 font-medium truncate">
                   {activeRoll.filmBrand} {activeRoll.filmName}
                 </span>
                 <span>•</span>
-                <span className="font-mono text-zinc-200 font-semibold">
+                <span className="font-mono text-zinc-200 font-semibold shrink-0">
                   EI {activeRoll.ratedIso}
                 </span>
                 {activeRoll.pushPullStops !== 0 && (
@@ -492,7 +492,7 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
           </div>
           <button
             onClick={onSelectRollRequest}
-            className="text-xs font-mono text-emerald-400 hover:text-emerald-300 px-2.5 py-1.5 rounded-lg bg-zinc-800/80 border border-zinc-700 shrink-0"
+            className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 px-2 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700 shrink-0"
           >
             Switch Roll
           </button>
@@ -660,7 +660,7 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
 
       {/* Primary Exposure Readout Card + Match-Needle Stop Indicator */}
       <div
-        className={`bg-zinc-900 rounded-2xl p-3.5 shadow-lg border transition-colors ${
+        className={`bg-zinc-900 rounded-2xl p-2.5 shadow-lg border transition-colors ${
           isMatched
             ? 'border-emerald-500/70 shadow-emerald-500/10'
             : isSlightlyOff
@@ -668,53 +668,61 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
             : 'border-rose-500/70'
         }`}
       >
-        {/* Match Status Banner (Green when matched, Over/Under in half-stops when off) */}
-        <div
-          className={`mb-3 px-3 py-2 rounded-xl border flex items-center justify-between text-xs font-mono ${
-            isMatched
-              ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
-              : isSlightlyOff
-              ? 'bg-yellow-500/15 border-yellow-500/50 text-yellow-200'
-              : 'bg-rose-500/15 border-rose-500/50 text-rose-300'
-          }`}
-        >
-          <div className="flex items-center gap-1.5 font-bold">
+        {/* Match Status Banner + Lock Both Manually option side by side */}
+        <div className="mb-2 flex items-center gap-1.5">
+          <div
+            className={`flex-1 px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 text-[11px] font-mono font-bold min-w-0 ${
+              isMatched
+                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+                : isSlightlyOff
+                ? 'bg-yellow-500/15 border-yellow-500/50 text-yellow-200'
+                : 'bg-rose-500/15 border-rose-500/50 text-rose-300'
+            }`}
+          >
             {isMatched ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>METER MATCHED (0 stops)</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="truncate">METER MATCHED (0 stops)</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>
-                  {deltaInfo.halfStopDelta > 0 ? 'OVEREXPOSED' : 'UNDEREXPOSED'} BY{' '}
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  {deltaInfo.halfStopDelta > 0 ? 'OVER' : 'UNDER'} BY{' '}
                   {formatHalfStops(deltaInfo.halfStopDelta)}
                 </span>
               </>
             )}
           </div>
-          <span className="text-[10px] opacity-80">
-            {priorityMode === 'aperture'
-              ? 'Aperture Priority (Auto Shutter)'
-              : priorityMode === 'shutter'
-              ? 'Shutter Priority (Auto f-stop)'
-              : 'Manual Override'}
-          </span>
+
+          <button
+            type="button"
+            onClick={() =>
+              setPriorityMode((m) => (m === 'manual' ? 'aperture' : 'manual'))
+            }
+            className={`px-2.5 py-1.5 rounded-xl border text-[10px] font-mono shrink-0 flex items-center gap-1 transition ${
+              priorityMode === 'manual'
+                ? 'bg-rose-500/20 border-rose-400 text-rose-300 font-bold'
+                : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            <Lock className="w-3 h-3" />
+            <span>{priorityMode === 'manual' ? 'Manual Locked' : 'Lock Both Manually'}</span>
+          </button>
         </div>
 
         {/* Clickable Shutter & Aperture Boxes to Switch Which Parameter is Auto vs Locked */}
-        <div className="grid grid-cols-3 gap-2 text-center pb-3 border-b border-zinc-800">
+        <div className="grid grid-cols-3 gap-1.5 text-center pb-2 border-b border-zinc-800">
           {/* Shutter Speed Box — Click to make Shutter AUTO */}
           <button
             type="button"
             onClick={handleSelectShutterCard}
-            className={`rounded-xl p-2.5 border text-center transition relative ${
+            className={`rounded-xl p-2 border text-center transition relative ${
               priorityMode === 'aperture'
                 ? 'bg-emerald-500/15 border-emerald-400/70 shadow-sm'
                 : 'bg-zinc-950/90 border-zinc-800 hover:border-zinc-700'
             }`}
-            title="Tap to set Shutter Speed to AUTO (Aperture Priority)"
+            title="Tap to set Shutter Speed to AUTO"
           >
             <div className="flex items-center justify-center gap-1 text-[10px] font-mono uppercase text-zinc-400">
               <span>Shutter</span>
@@ -727,15 +735,12 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
               )}
             </div>
             <div
-              className={`text-2xl font-mono font-bold mt-0.5 ${
+              className={`text-xl font-mono font-bold mt-0.5 ${
                 isMatched ? 'text-emerald-400' : 'text-zinc-100'
               }`}
             >
               {finalShutterSpeed}
               <span className="text-xs font-normal text-zinc-400">s</span>
-            </div>
-            <div className="text-[10px] font-mono text-zinc-400 mt-0.5">
-              {priorityMode === 'aperture' ? 'Auto Matched' : 'Tap for Auto'}
             </div>
           </button>
 
@@ -743,12 +748,12 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
           <button
             type="button"
             onClick={handleSelectApertureCard}
-            className={`rounded-xl p-2.5 border text-center transition relative ${
+            className={`rounded-xl p-2 border text-center transition relative ${
               priorityMode === 'shutter'
                 ? 'bg-emerald-500/15 border-emerald-400/70 shadow-sm'
                 : 'bg-zinc-950/90 border-zinc-800 hover:border-zinc-700'
             }`}
-            title="Tap to set Aperture to AUTO (Shutter Priority)"
+            title="Tap to set Aperture to AUTO"
           >
             <div className="flex items-center justify-center gap-1 text-[10px] font-mono uppercase text-zinc-400">
               <span>Aperture</span>
@@ -761,42 +766,36 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
               )}
             </div>
             <div
-              className={`text-2xl font-mono font-bold mt-0.5 ${
+              className={`text-xl font-mono font-bold mt-0.5 ${
                 isMatched ? 'text-emerald-400' : 'text-zinc-100'
               }`}
             >
               <span className="text-sm font-normal text-zinc-400">f/</span>
               {finalAperture}
             </div>
-            <div className="text-[10px] font-mono text-zinc-400 mt-0.5 truncate">
-              {priorityMode === 'shutter' ? 'Auto Matched' : 'Tap for Auto'}
-            </div>
           </button>
 
           {/* Locked Roll ISO + Comp */}
-          <div className="bg-zinc-950/80 rounded-xl p-2.5 border border-zinc-800/80">
-            <div className="text-[10px] font-mono uppercase text-zinc-400">Rated ISO (EI)</div>
-            <div className="text-2xl font-mono font-bold text-zinc-100 mt-0.5">{ratedIso}</div>
-            <div className="text-[10px] font-mono text-emerald-400 mt-0.5">
+          <div className="bg-zinc-950/80 rounded-xl p-2 border border-zinc-800/80">
+            <div className="text-[10px] font-mono uppercase text-zinc-400">ISO (EI)</div>
+            <div className="text-xl font-mono font-bold text-zinc-100 mt-0.5">{ratedIso}</div>
+            <div className="text-[10px] font-mono text-emerald-400 leading-none mt-0.5">
               Comp: {formatHalfStops(exposureCompEv)}
             </div>
           </div>
         </div>
 
         {/* Tactile Aperture Wheel Scrubber */}
-        <div className="mt-3">
-          <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
-            <span className="font-mono uppercase text-[10px] tracking-wider flex items-center gap-1.5">
-              <span>Aperture Ring</span>
-              {priorityMode === 'aperture' && (
-                <span className="text-emerald-400 font-semibold">(Driving Auto Shutter)</span>
-              )}
+        <div className="mt-2">
+          <div className="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <span className="font-mono uppercase text-[10px] tracking-wider">
+              Aperture Ring
             </span>
             {compatibleLenses.length > 0 && (
               <select
                 value={selectedLensId || ''}
                 onChange={(e) => setSelectedLensId(e.target.value)}
-                className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-0.5 text-xs text-zinc-200"
+                className="bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-0.5 text-[11px] text-zinc-200"
               >
                 {compatibleLenses.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -806,14 +805,14 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
               </select>
             )}
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {availableApertures.map((ap) => {
               const isSelected = finalAperture === ap;
               return (
                 <button
                   key={ap}
                   onClick={() => handlePickApertureDial(ap)}
-                  className={`px-3 py-1.5 rounded-xl font-mono text-xs shrink-0 transition border ${
+                  className={`px-2.5 py-1 rounded-xl font-mono text-xs shrink-0 transition border ${
                     isSelected
                       ? isMatched
                         ? 'bg-emerald-400 text-zinc-950 font-bold border-emerald-300 shadow'
@@ -829,29 +828,11 @@ export const LightMeterView: React.FC<LightMeterViewProps> = ({
         </div>
 
         {/* Camera Mechanical Shutter Speed Strip */}
-        <div className="mt-2.5">
+        <div className="mt-2">
           <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">
-            <span className="flex items-center gap-1.5">
-              <span>Shutter Dial ({activeCamera?.model || 'Standard'})</span>
-              {priorityMode === 'shutter' && (
-                <span className="text-emerald-400 font-semibold">(Driving Auto f-stop)</span>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setPriorityMode((m) => (m === 'manual' ? 'aperture' : 'manual'))
-              }
-              className={`px-2 py-0.5 rounded border ${
-                priorityMode === 'manual'
-                  ? 'bg-rose-500/20 border-rose-400 text-rose-300 font-bold'
-                  : 'border-zinc-800 text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              {priorityMode === 'manual' ? 'Manual Lock Active (Tap for Auto)' : 'Lock Both (Manual)'}
-            </button>
+            <span>Shutter Dial ({activeCamera?.model || 'Standard'})</span>
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             {availableShutters.map((spd) => {
               const isSelected = finalShutterSpeed === spd;
               return (

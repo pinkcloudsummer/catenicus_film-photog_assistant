@@ -68,7 +68,7 @@ jobs:
 
       - name: Restart Catenicus container
         run: |
-          STACK_DIR="/volume2/docker/catenicus_film-photog_assistant"
+          STACK_DIR="/volume2/docker/catenicus"
           if [ -d "$STACK_DIR" ]; then
             docker compose -f "$STACK_DIR/docker-compose.yml" up -d --no-deps catenicus
           else
