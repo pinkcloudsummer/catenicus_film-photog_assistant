@@ -69,9 +69,16 @@ jobs:
       - name: Restart Catenicus container
         run: |
           STACK_DIR="/volume2/docker/catenicus"
-          if [ -d "$STACK_DIR" ]; then
-            docker compose -f "$STACK_DIR/docker-compose.yml" up -d --no-deps catenicus
+          COMPOSE_FILE=""
+          for f in docker-compose.yml docker-compose.yaml compose.yml compose.yaml; do
+            if [ -f "$STACK_DIR/$f" ]; then
+              COMPOSE_FILE="$STACK_DIR/$f"
+              break
+            fi
+          done
+          if [ -n "$COMPOSE_FILE" ]; then
+            docker compose --project-name catenicus -f "$COMPOSE_FILE" up -d --no-deps catenicus
           else
-            docker compose -f docker-compose.yml up -d --no-deps catenicus
+            docker compose --project-name catenicus --project-directory "$STACK_DIR" -f docker-compose.yml up -d --no-deps catenicus
           fi
 
