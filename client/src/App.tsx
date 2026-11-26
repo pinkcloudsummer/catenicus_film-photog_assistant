@@ -5,6 +5,7 @@ import { LightMeterView } from './components/meter/LightMeterView';
 import { RollsView } from './components/rolls/RollsView';
 import { LabCompareView } from './components/lab/LabCompareView';
 import { GearLockerView } from './components/gear/GearLockerView';
+import { FieldMonitorBridge } from './components/FieldMonitorBridge';
 import { Gauge, Film, Sparkles, Camera as CameraIcon, Disc } from 'lucide-react';
 
 type ActiveTab = 'meter' | 'rolls' | 'lab' | 'gear';
@@ -62,7 +63,11 @@ export const App: React.FC = () => {
       {activeTab !== 'meter' && (
         <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 py-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div
+              className="flex items-center gap-2 select-none"
+              data-field-monitor-trigger
+              style={{ WebkitTouchCallout: 'none' }}
+            >
               <div className="w-7 h-7 rounded-lg bg-emerald-400 text-zinc-950 flex items-center justify-center font-mono font-black text-sm">
                 C
               </div>
@@ -202,6 +207,8 @@ export const App: React.FC = () => {
             }`}
           >
             <CameraIcon className="w-5 h-5" />
+
+      <FieldMonitorBridge view={activeTab} />
             <span className="text-[10px] font-mono mt-0.5 font-semibold">Gear & DB</span>
           </button>
         </div>

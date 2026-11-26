@@ -15,6 +15,8 @@ COPY shared ./shared
 COPY server ./server
 COPY client ./client
 
+ARG VITE_XTDS_URL=""
+ENV VITE_XTDS_URL=${VITE_XTDS_URL}
 RUN npm run build
 
 FROM node:20-bookworm-slim
