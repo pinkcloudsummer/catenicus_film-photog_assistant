@@ -207,12 +207,12 @@ export const App: React.FC = () => {
             }`}
           >
             <CameraIcon className="w-5 h-5" />
-
-      <FieldMonitorBridge view={activeTab} />
             <span className="text-[10px] font-mono mt-0.5 font-semibold">Gear & DB</span>
           </button>
         </div>
       </nav>
+
+      <FieldMonitorBridge view={activeTab} />
     </div>
   );
 };
